@@ -4,30 +4,42 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-    PieChart,
+    LayoutDashboard,
+    ClipboardCheck,
     ClipboardList,
     ShoppingCart,
     Truck,
     Package,
-    Wrench,
-    Receipt,
-    FileCheck,
-    BarChart,
+    Factory,
+    CircleDollarSign,
     Settings,
     ChevronDown,
-    Factory,
-    CircleDollarSign
+    BarChart3,
+    Cog
 } from 'lucide-react';
 
 export function Sidebar({ className }: { className?: string }) {
     const pathname = usePathname();
-    const isSkuActive = pathname.startsWith('/sku') || pathname.startsWith('/masterdata');
-    const isPoActive = pathname.startsWith('/po');
-    const isSoActive = pathname.startsWith('/so');
-    const isInvActive = pathname.startsWith('/inv') || pathname.startsWith('/grn') || pathname.startsWith('/out');
-    const isMfgActive = pathname.startsWith('/mfg');
-    const isFinActive = pathname.startsWith('/fin');
-    const isMasterDataActive = pathname.startsWith('/masterdata');
+
+    // Safety check for pathname as it can be null during SSR or initial hydration
+    const safePathname = pathname || '';
+
+    const [isMasterDataActive, setIsMasterDataActive] = React.useState(safePathname.startsWith('/masterdata') || safePathname.startsWith('/sku'));
+    const [isPoActive, setIsPoActive] = React.useState(safePathname.startsWith('/po'));
+    const [isSoActive, setIsSoActive] = React.useState(safePathname.startsWith('/so'));
+    const [isInvActive, setIsInvActive] = React.useState(safePathname.startsWith('/inv') || safePathname.startsWith('/grn') || safePathname.startsWith('/out'));
+    const [isMfgActive, setIsMfgActive] = React.useState(safePathname.startsWith('/mfg'));
+    const [isFinActive, setIsFinActive] = React.useState(safePathname.startsWith('/fin'));
+
+    // Update state when pathname changes to keep menus open during navigation
+    React.useEffect(() => {
+        if (safePathname.startsWith('/masterdata') || safePathname.startsWith('/sku')) setIsMasterDataActive(true);
+        if (safePathname.startsWith('/po')) setIsPoActive(true);
+        if (safePathname.startsWith('/so')) setIsSoActive(true);
+        if (safePathname.startsWith('/inv') || safePathname.startsWith('/grn') || safePathname.startsWith('/out')) setIsInvActive(true);
+        if (safePathname.startsWith('/mfg')) setIsMfgActive(true);
+        if (safePathname.startsWith('/fin')) setIsFinActive(true);
+    }, [safePathname]);
 
     return (
         <aside className={`bg-sidebar text-sidebar-foreground h-full overflow-y-auto flex flex-col py-7 px-5 ${className}`}>
@@ -39,307 +51,185 @@ export function Sidebar({ className }: { className?: string }) {
                 </span>
             </div>
 
-            {/* Nav Menu */}
-            <nav className="flex-1 flex flex-col gap-[2px]">
+            {/* Navigation Links */}
+            <nav className="flex-1 flex flex-col gap-1 px-2 pt-4">
                 <Link
-                    href="/"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${pathname === '/' ? 'bg-sidebar-hover text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
+                    href="/dashboard"
+                    className={`flex items-center gap-3 px-3 py-2 rounded-sm transition-colors ${safePathname === '/dashboard' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
                         }`}
                 >
-                    <PieChart className="w-5 h-5" />
-                    <span className="text-sm font-medium">工作台</span>
+                    <LayoutDashboard className="w-5 h-5" />
+                    <span className="font-bold">工作台</span>
                 </Link>
 
-                <div className="h-[1px] bg-sidebar-border w-full my-2" />
+                <Link
+                    href="/approval"
+                    className={`flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${safePathname === '/approval' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                        }`}
+                >
+                    <div className="flex items-center gap-3">
+                        <ClipboardCheck className="w-5 h-5" />
+                        <span className="font-bold">审批中心</span>
+                    </div>
+                    <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">8</span>
+                </Link>
+
+                <div className="h-[1px] bg-sidebar-border w-full my-4" />
 
                 {/* Master Data / 主数据 */}
-                <div className="flex flex-col">
-                    <Link
-                        href="/sku/overview"
-                        className={`group flex items-center justify-between px-3 py-2.5 rounded-sm transition-colors ${isSkuActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
+                <div>
+                    <button
+                        onClick={() => setIsMasterDataActive(!isMasterDataActive)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${isMasterDataActive ? 'bg-sidebar-hover/50 text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
                             }`}
                     >
-                        <div className="flex items-center gap-3.5">
+                        <div className="flex items-center gap-3">
                             <ClipboardList className="w-5 h-5" />
-                            <span className="text-sm font-medium">主数据</span>
+                            <span className="font-bold uppercase tracking-wider">主数据</span>
                         </div>
-                        <ChevronDown className="w-4 h-4 opacity-50" />
-                    </Link>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isMasterDataActive ? 'rotate-180' : ''}`} />
+                    </button>
 
-                    {/* Sub menu inside 主数据 */}
-                    {true && (
-                        <div className="flex flex-col ml-8 mt-1 gap-1">
-                            <Link
-                                href="/sku"
-                                className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/sku' || pathname === '/sku/overview' || pathname === '/sku/detail' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                    }`}
-                            >
-                                SKU 管理
-                            </Link>
-                            <Link
-                                href="/masterdata/customers"
-                                className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/masterdata/customers' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                    }`}
-                            >
-                                客户管理
-                            </Link>
-                            <Link
-                                href="/masterdata/suppliers"
-                                className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/masterdata/suppliers' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                    }`}
-                            >
-                                供应商管理
-                            </Link>
-                            <Link
-                                href="/settings/master"
-                                className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/settings/master' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                    }`}
-                            >
-                                基础数据
-                            </Link>
+                    {isMasterDataActive && (
+                        <div className="flex flex-col gap-1 pl-11 mt-1 pr-2">
+                            <Link href="/sku" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname.startsWith('/sku') ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>物料 SKU</Link>
+                            <Link href="/masterdata/user" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/user' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>用户管理</Link>
+                            <Link href="/masterdata/roles" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/roles' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>角色权限</Link>
+                            <Link href="/masterdata/org" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/org' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>组织架构</Link>
+                            <Link href="/masterdata/customers" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/customers' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>客户管理</Link>
+                            <Link href="/masterdata/suppliers" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/suppliers' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>供应商管理</Link>
+                            <Link href="/masterdata/bom" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/bom' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>BOM 列表</Link>
+                            <Link href="/masterdata/warehouse" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/masterdata/warehouse' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>仓库管理</Link>
+                        </div>
+                    )}
+                </div>
+
+                {/* Purchase Management */}
+                <div>
+                    <button
+                        onClick={() => setIsPoActive(!isPoActive)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${isPoActive ? 'bg-sidebar-hover/50 text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <ShoppingCart className="w-5 h-5" />
+                            <span className="font-bold uppercase tracking-wider">采购管理</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isPoActive ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isPoActive && (
+                        <div className="flex flex-col gap-1 pl-11 mt-1 pr-2">
+                            <Link href="/po/overview" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/po/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>采购概览</Link>
+                            <Link href="/po" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/po' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>采购单管理</Link>
+                        </div>
+                    )}
+                </div>
+
+                {/* Sales Management */}
+                <div>
+                    <button
+                        onClick={() => setIsSoActive(!isSoActive)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${isSoActive ? 'bg-sidebar-hover/50 text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <Truck className="w-5 h-5" />
+                            <span className="font-bold uppercase tracking-wider">销售管理</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isSoActive ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isSoActive && (
+                        <div className="flex flex-col gap-1 pl-11 mt-1 pr-2">
+                            <Link href="/so/overview" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/so/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>销售概览</Link>
+                            <Link href="/so/quote" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/so/quote' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>报价管理</Link>
+                            <Link href="/so" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/so' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>销售订单管理</Link>
+                            <Link href="/so/ship" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/so/ship' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>发运记录</Link>
+                        </div>
+                    )}
+                </div>
+
+                {/* Inventory Center */}
+                <div>
+                    <button
+                        onClick={() => setIsInvActive(!isInvActive)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${isInvActive ? 'bg-sidebar-hover/50 text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <Package className="w-5 h-5" />
+                            <span className="font-bold uppercase tracking-wider">库存中心</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isInvActive ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isInvActive && (
+                        <div className="flex flex-col gap-1 pl-11 mt-1 pr-2">
+                            <Link href="/inv/overview" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>库存概览</Link>
+                            <Link href="/inv/balance" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/balance' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>库存余额</Link>
+                            <Link href="/inv/grn" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/grn' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>收货记录</Link>
+                            <Link href="/inv/ledger" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/ledger' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>库存流水</Link>
+                            <Link href="/inv/adjustment" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/adjustment' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>库存调整</Link>
+                            <Link href="/inv/restock" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/restock' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>补货建议</Link>
+                            <Link href="/inv/stocktake" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/inv/stocktake' || safePathname === '/inv/new-stocktake' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>盘点管理</Link>
+                        </div>
+                    )}
+                </div>
+
+                {/* Manufacturing */}
+                <div>
+                    <button
+                        onClick={() => setIsMfgActive(!isMfgActive)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${isMfgActive ? 'bg-sidebar-hover/50 text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <Factory className="w-5 h-5" />
+                            <span className="font-bold uppercase tracking-wider">制造管理</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isMfgActive ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isMfgActive && (
+                        <div className="flex flex-col gap-1 pl-11 mt-1 pr-2">
+                            <Link href="/mfg/overview" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/mfg/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>制造概览</Link>
+                            <Link href="/mfg/orders" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/mfg/orders' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>生产订单</Link>
+                            <Link href="/mfg/qc" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/mfg/qc' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>质检记录</Link>
+                        </div>
+                    )}
+                </div>
+
+                {/* Finance Center */}
+                <div>
+                    <button
+                        onClick={() => setIsFinActive(!isFinActive)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-sm transition-colors ${isFinActive ? 'bg-sidebar-hover/50 text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <CircleDollarSign className="w-5 h-5" />
+                            <span className="font-bold uppercase tracking-wider">财务中心</span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isFinActive ? 'rotate-180' : ''}`} />
+                    </button>
+                    {isFinActive && (
+                        <div className="flex flex-col gap-1 pl-11 mt-1 pr-2">
+                            <Link href="/fin/overview" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>财务概览</Link>
+                            <Link href="/fin/invoice" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/invoice' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>发票管理</Link>
+                            <Link href="/fin/voucher" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/voucher' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>记账凭证</Link>
+                            <Link href="/fin/collection" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/collection' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>收款记录</Link>
+                            <Link href="/fin/payment" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/payment' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>付款记录</Link>
+                            <Link href="/fin/accounts" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/accounts' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>会计科目</Link>
+                            <Link href="/fin/cost-center" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/cost-center' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>成本中心</Link>
+                            <Link href="/fin/budget" className={`px-3 py-2 text-sm rounded-sm transition-colors ${safePathname === '/fin/budget' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'}`}>预算管理</Link>
                         </div>
                     )}
                 </div>
 
                 <Link
-                    href="/po/overview"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${isPoActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
-                        }`}
-                >
-                    <ShoppingCart className="w-5 h-5" />
-                    <span className="text-sm font-medium">采购管理</span>
-                </Link>
-                {isPoActive && (
-                    <div className="flex flex-col ml-8 mt-1 gap-1">
-                        <Link
-                            href="/po/overview"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/po/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            采购概览
-                        </Link>
-                        <Link
-                            href="/po"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/po' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            采购单管理
-                        </Link>
-                    </div>
-                )}
-
-                <Link
-                    href="/so/overview"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${isSoActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
-                        }`}
-                >
-                    <Truck className="w-5 h-5" />
-                    <span className="text-sm font-medium">销售管理</span>
-                </Link>
-                {isSoActive && (
-                    <div className="flex flex-col ml-8 mt-1 gap-1">
-                        <Link
-                            href="/so/overview"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/so/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            销售概览
-                        </Link>
-                        <Link
-                            href="/so/quote"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/so/quote' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            报价管理
-                        </Link>
-                        <Link
-                            href="/so"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/so' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            销售订单管理
-                        </Link>
-                        <Link
-                            href="/so/ship"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/so/ship' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            发运管理
-                        </Link>
-                    </div>
-                )}
-
-                <Link
-                    href="/inv/overview"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${isInvActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
-                        }`}
-                >
-                    <Package className="w-5 h-5" />
-                    <span className="text-sm font-medium">库存中心</span>
-                </Link>
-                {isInvActive && (
-                    <div className="flex flex-col ml-8 mt-1 gap-1">
-                        <Link
-                            href="/inv/overview"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/inv/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            库存概览
-                        </Link>
-                        <Link
-                            href="/inv/balance"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/inv/balance' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            库存余额
-                        </Link>
-                        <Link
-                            href="/inv/stocktake"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/inv/stocktake' || pathname === '/inv/new-stocktake' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            盘点管理
-                        </Link>
-                        <Link
-                            href="/grn"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname.startsWith('/grn') ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            GRN入库过账
-                        </Link>
-                        <Link
-                            href="/out"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname.startsWith('/out') ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            OUT出库过账
-                        </Link>
-                    </div>
-                )}
-
-                {/* Manufacturing */}
-                <Link
-                    href="/mfg/overview"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${isMfgActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
-                        }`}
-                >
-                    <Factory className="w-5 h-5" />
-                    <span className="text-sm font-medium">制造管理</span>
-                </Link>
-                {isMfgActive && (
-                    <div className="flex flex-col ml-8 mt-1 gap-1">
-                        <Link
-                            href="/mfg/overview"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/mfg/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            制造概览
-                        </Link>
-                        <Link
-                            href="/mfg"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/mfg' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            (更多模块开发中)
-                        </Link>
-                    </div>
-                )}
-
-                {/* Finance */}
-                <Link
-                    href="/fin/overview"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${isFinActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
-                        }`}
-                >
-                    <CircleDollarSign className="w-5 h-5" />
-                    <span className="text-sm font-medium">财务管理</span>
-                </Link>
-                {isFinActive && (
-                    <div className="flex flex-col ml-8 mt-1 gap-1">
-                        <Link
-                            href="/fin/overview"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/fin/overview' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            财务概览
-                        </Link>
-                        <Link
-                            href="/fin/invoice"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/fin/invoice' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            发票管理
-                        </Link>
-                        <Link
-                            href="/fin/voucher"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/fin/voucher' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            会计凭证
-                        </Link>
-                    </div>
-                )}
-
-                <div className="h-[1px] bg-sidebar-border w-full my-2" />
-
-                <Link
-                    href="/masterdata/user"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${isMasterDataActive ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
-                        }`}
-                >
-                    <Settings className="w-5 h-5" />
-                    <span className="text-sm font-medium">设置协同</span>
-                </Link>
-                {isMasterDataActive && (
-                    <div className="flex flex-col ml-8 mt-1 gap-1">
-                        <Link
-                            href="/masterdata/user"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/masterdata/user' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            用户管理
-                        </Link>
-                        <Link
-                            href="/masterdata/org"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/masterdata/org' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            组织管理
-                        </Link>
-                        <Link
-                            href="/masterdata/bom"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/masterdata/bom' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            BOM清单
-                        </Link>
-                        <Link
-                            href="/masterdata/warehouse"
-                            className={`px-3 py-2 text-sm rounded-sm transition-colors ${pathname === '/masterdata/warehouse' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
-                                }`}
-                        >
-                            仓库管理
-                        </Link>
-                    </div>
-                )}
-                <Link
                     href="/rpt"
-                    className="group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground"
+                    className={`flex items-center gap-3 px-3 py-2 rounded-sm transition-colors ${safePathname === '/rpt' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
+                        }`}
                 >
-                    <BarChart className="w-5 h-5" />
-                    <span className="text-sm font-medium">报表中心</span>
-                </Link>
-                <Link
-                    href="/apv"
-                    className="group flex items-center justify-between px-3 py-2.5 rounded-sm transition-colors text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground"
-                >
-                    <div className="flex items-center gap-3.5">
-                        <FileCheck className="w-5 h-5" />
-                        <span className="text-sm font-medium">审批中心</span>
-                    </div>
-                    <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[11px] flex items-center justify-center">
-                        2
-                    </div>
+                    <BarChart3 className="w-5 h-5" />
+                    <span className="font-bold">报表中心</span>
                 </Link>
 
                 <div className="flex-1" />
@@ -347,11 +237,11 @@ export function Sidebar({ className }: { className?: string }) {
                 <div className="h-[1px] bg-sidebar-border w-full my-2" />
                 <Link
                     href="/settings"
-                    className={`group flex items-center gap-3.5 px-3 py-2.5 rounded-sm transition-colors ${pathname === '/settings' ? 'text-primary' : 'text-muted hover:bg-sidebar-hover hover:text-sidebar-foreground'
+                    className={`flex items-center gap-3 px-3 py-2 rounded-sm transition-colors ${safePathname === '/settings' ? 'bg-sidebar-hover text-sidebar-foreground' : 'text-muted hover:text-sidebar-foreground'
                         }`}
                 >
                     <Settings className="w-5 h-5" />
-                    <span className="text-sm font-medium">基础设置</span>
+                    <span className="font-bold">系统设置</span>
                 </Link>
             </nav>
         </aside>

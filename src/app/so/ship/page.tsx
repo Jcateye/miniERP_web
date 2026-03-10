@@ -1,73 +1,102 @@
 'use client';
 
-import * as React from 'react';
-import { Search } from 'lucide-react';
+import React from 'react';
+import {
+    Truck,
+    Search,
+    Clock,
+    User,
+    ExternalLink,
+    Plus
+} from 'lucide-react';
 
-export default function ShipList() {
+export default function ShipmentManagementPage() {
+    const data = [
+        {
+            id: 'SHIP-20260310-001',
+            customer: '佳鼎电子',
+            tracking: 'SF1234567890',
+            quantity: '10',
+            relDoc: 'SO-1004',
+            status: '运输中',
+        }
+    ];
+
     return (
-        <div className="p-8 pb-20 sm:p-10 flex flex-col gap-6 h-full overflow-y-auto relative w-full">
-            <div className="flex justify-between items-start w-full">
+        <div className="flex flex-col gap-6">
+            {/* Header */}
+            <div className="flex justify-between items-center text-left">
                 <div>
-                    <h1 className="text-2xl font-bold font-['var(--font-space-grotesk)']">发运管理</h1>
-                    <p className="text-muted mt-1 text-sm">发货单 · 物流工作台</p>
+                    <h1 className="text-2xl font-bold text-foreground">发运管理</h1>
+                    <p className="text-sm text-muted mt-1">Shipments - 销售物流与发运记录</p>
                 </div>
-
-                <div className="flex gap-2">
-                    <button className="h-9 px-4 bg-primary text-primary-foreground flex items-center justify-center hover:bg-opacity-90 transition-colors text-sm font-bold shadow-sm">
-                        新建发运单
-                    </button>
-                </div>
+                <button className="bg-primary text-white px-4 py-2 rounded-sm flex items-center gap-2 text-sm font-bold hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap">
+                    <Plus className="w-4 h-4" />
+                    新增发运
+                </button>
             </div>
 
-            <div className="w-full bg-white border border-border p-2">
-                <div className="relative w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                    <input
-                        type="text"
-                        placeholder="搜索发运单号、客户、物流单号..."
-                        className="w-full h-10 pl-10 pr-4 text-sm outline-none placeholder:text-muted bg-transparent font-['var(--font-space-grotesk)']"
-                    />
-                </div>
+            {/* Tabs */}
+            <div className="flex gap-2">
+                <button className="px-4 py-1.5 rounded-sm bg-primary text-white text-xs font-bold shadow-sm">
+                    全部 (1)
+                </button>
+                <button className="px-4 py-1.5 rounded-sm border border-border text-muted text-xs font-bold hover:bg-background transition-colors">
+                    待发货
+                </button>
+                <button className="px-4 py-1.5 rounded-sm border border-border text-muted text-xs font-bold hover:bg-background transition-colors">
+                    已发货
+                </button>
+                <button className="px-4 py-1.5 rounded-sm border border-border text-muted text-xs font-bold hover:bg-background transition-colors">
+                    已取消
+                </button>
             </div>
 
-            <div className="flex justify-between items-center w-full mt-2">
-                <div className="flex gap-2 text-sm">
-                    <button className="bg-[#1a1a1a] text-white px-4 py-1.5 font-medium shadow-sm">全部</button>
-                    <button className="bg-white border border-border text-foreground px-4 py-1.5 hover:bg-gray-50 shadow-sm transition-colors">待发货</button>
-                    <button className="bg-white border border-border text-foreground px-4 py-1.5 hover:bg-gray-50 shadow-sm transition-colors">已发货</button>
-                    <button className="bg-white border border-border text-foreground px-4 py-1.5 hover:bg-gray-50 shadow-sm transition-colors">已签收</button>
-                </div>
-                <div className="text-xs text-muted flex items-center gap-2">
-                    共 87 个发运单
-                </div>
-            </div>
-
-            <div className="flex-1 bg-white border border-border flex flex-col rounded-sm overflow-hidden min-w-[800px] shadow-sm mt-2">
-                <div className="grid grid-cols-[160px_200px_100px_100px_1fr_80px_80px] px-6 py-4 border-b border-border text-sm font-medium text-muted bg-[#FDFCFB]">
-                    <div>发运单号</div>
-                    <div>客户</div>
-                    <div>发运日期</div>
-                    <div>物流承运商</div>
-                    <div>物流单号</div>
-                    <div className="text-center">状态</div>
-                    <div className="text-center">操作</div>
-                </div>
-
-                <div className="flex flex-col text-sm bg-white overflow-y-auto">
-                    <div className="grid grid-cols-[160px_200px_100px_100px_1fr_80px_80px] px-6 py-4 border-b border-border items-center hover:bg-gray-50 transition-colors">
-                        <div className="font-['var(--font-space-grotesk)'] font-medium text-primary cursor-pointer hover:underline">SHP-20260216-016</div>
-                        <div className="font-medium truncate pr-4">比克电子</div>
-                        <div className="font-['var(--font-space-grotesk)'] text-muted">02-16</div>
-                        <div className="font-['var(--font-space-grotesk)']">顺丰</div>
-                        <div className="font-['var(--font-space-grotesk)']">SF11824495821</div>
-                        <div className="text-center">
-                            <span className="bg-[#F2F5FF] text-[#3D63DD] px-2 py-0.5 text-xs font-medium border-transparent border">
-                                已发货
-                            </span>
-                        </div>
-                        <div className="text-center text-muted tracking-widest cursor-pointer hover:text-foreground text-lg leading-none">...</div>
-                    </div>
-                </div>
+            {/* Table Area */}
+            <div className="bg-white border border-border rounded-sm overflow-hidden mt-2 text-sm">
+                <table className="w-full text-left border-collapse">
+                    <thead>
+                        <tr className="bg-background border-b border-border">
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider">单据编号</th>
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider">客户</th>
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider text-right">数量</th>
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider">运单号</th>
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider">关联单据</th>
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider text-center">状态</th>
+                            <th className="px-4 py-3 text-xs font-bold text-muted uppercase tracking-wider text-right">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                        {data.map((item) => (
+                            <tr key={item.id} className="hover:bg-background/50 transition-colors group">
+                                <td className="px-4 py-4 text-primary font-medium italic">
+                                    {item.id}
+                                </td>
+                                <td className="px-4 py-4 font-bold text-foreground">
+                                    {item.customer}
+                                </td>
+                                <td className="px-4 py-4 text-right font-bold text-foreground font-mono">
+                                    {item.quantity}
+                                </td>
+                                <td className="px-4 py-4 text-muted font-mono flex items-center gap-1.5 mt-4">
+                                    <Truck className="w-3.5 h-3.5" />
+                                    {item.tracking}
+                                </td>
+                                <td className="px-4 py-4 text-primary font-bold cursor-pointer hover:underline">
+                                    {item.relDoc}
+                                </td>
+                                <td className="px-4 py-4 text-center">
+                                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold uppercase tracking-tight">
+                                        {item.status}
+                                    </span>
+                                </td>
+                                <td className="px-4 py-4 text-right">
+                                    <span className="text-muted italic text-[10px]">--</span>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
         </div>
     );
